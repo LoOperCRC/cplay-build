@@ -23,19 +23,17 @@ jobs:
           git clone --depth 1 https://github.com/wizdom13/WizeStream.git src
           cd src
           sed -i 's/resValue("string", "app_name", "WizeStream")/resValue("string", "app_name", "CPlay")/' app/build.gradle.kts
-          sed -i 's/"WizeStream Debug"/"CPlay"/g' app/build.gradle.kts
-          sed -i 's/"WizeStream MP3 Test"/"CPlay"/g' app/build.gradle.kts
+          sed -i 's/"WizeStream Debug"/"CPlay Debug"/g' app/build.gradle.kts
           sed -i 's/org.wisso.newpipematerial/cr.cplay/' buildSrc/src/main/kotlin/ProjectConfig.kt
           sed -i 's/#C32025/#008080/' app/src/main/res/values/colors.xml
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          grep -n "app_name\|applicationIdSuffix" app/build.gradle.kts | head -6
-      - name: Compilar APK
+      - name: Compilar APK release
         run: |
           cd src
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug -x lint -x test -x formatKtlint -x runCheckstyle -x runKtlint
+          ./gradlew --no-daemon :app:assembleRelease -x lint -x test -x formatKtlint -x runCheckstyle -x runKtlint
       - name: Publicar
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          files: src/app/build/outputs/apk/debug/*.apk
+          files: src/app/build/outputs/apk/release/*.apk
