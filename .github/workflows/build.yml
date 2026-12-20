@@ -29,8 +29,7 @@ jobs:
           sed -i 's/#C32025/#008080/' app/src/main/res/values/colors.xml
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           if [ -d "$GITHUB_WORKSPACE/overrides" ]; then cp -rv "$GITHUB_WORKSPACE/overrides/." . ; fi
-          echo "=== verificacion de overrides ==="
-          grep -c "groupVersions" app/src/main/java/org/schabi/newpipe/fragments/list/search/SearchResultOrdering.kt
+          python3 "$GITHUB_WORKSPACE/overrides/patch.py" "$PWD"
       - name: Compilar APK release
         run: |
           cd src
