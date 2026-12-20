@@ -9,6 +9,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,7 +19,7 @@ jobs:
           SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
-      - name: Traer WizeStream y rebrandear
+      - name: Traer WizeStream, rebrandear y aplicar overrides
         run: |
           git clone --depth 1 https://github.com/wizdom13/WizeStream.git src
           cd src
@@ -27,6 +28,7 @@ jobs:
           sed -i 's/org.wisso.newpipematerial/cr.cplay/' buildSrc/src/main/kotlin/ProjectConfig.kt
           sed -i 's/#C32025/#008080/' app/src/main/res/values/colors.xml
           echo "sdk.dir=$ANDROID_HOME" > local.properties
+          if [ -d "$GITHUB_WORKSPACE/overrides" ]; then cp -rv "$GITHUB_WORKSPACE/overrides/." . ; fi
       - name: Compilar APK release
         run: |
           cd src
