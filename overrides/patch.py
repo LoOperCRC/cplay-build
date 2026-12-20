@@ -8,6 +8,15 @@ tabs = root / "app/src/main/java/org/schabi/newpipe/settings/tabs/Tab.java"
 helper = root / "app/src/main/java/org/schabi/newpipe/settings/tabs/TabsJsonHelper.java"
 main = root / "app/src/main/java/org/schabi/newpipe/MainActivity.java"
 
+# El archivo de ordenamiento vive en overrides/ raiz: copiarlo a la ruta real de la app.
+ordering = root / "app/src/main/java/org/schabi/newpipe/fragments/list/search/SearchResultOrdering.kt"
+legacy = root / "SearchResultOrdering.kt"
+if legacy.exists():
+    ordering.write_text(legacy.read_text())
+    print("copiado: SearchResultOrdering.kt a la ruta de la app")
+if "groupVersions" not in ordering.read_text():
+    raise SystemExit("VERIFICACION FALLIDA: SearchResultOrdering sin groupVersions")
+
 
 def patch(path, old, new, label):
     text = path.read_text()
@@ -43,7 +52,6 @@ patch(
     "tres destinos por defecto",
 )
 
-ordering = root / "app/src/main/java/org/schabi/newpipe/fragments/list/search/SearchResultOrdering.kt"
 patch(
     ordering,
     "    @JvmStatic\n    fun arrange(items: List<InfoItem>, order: Int, minimum: Long, maximum: Long): List<InfoItem> {",
