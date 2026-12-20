@@ -10,8 +10,7 @@ import androidx.annotation.DrawableRes;
 import androidx.fragment.app.Fragment;
 
 import org.schabi.newpipe.R;
-import org.schabi.newpipe.fragments.list.search.SearchFragment;
-import org.schabi.newpipe.util.ServiceHelper;
+import org.schabi.newpipe.cplay.SearchHomeFragment;
 
 public class SearchTab extends Tab {
     public static final int ID = 21;
@@ -34,6 +33,6 @@ public class SearchTab extends Tab {
 
     @Override
     public Fragment getFragment(final Context context) {
-        return SearchFragment.getInstance(ServiceHelper.getSelectedServiceId(context), "");
+        return new SearchHomeFragment();
     }
 }
