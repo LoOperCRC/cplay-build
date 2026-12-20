@@ -137,12 +137,191 @@ patch(
     "restaurar ultima cancion al abrir",
 )
 
+# --- Colores de marca fijos (sin tema dinamico de Material 3) ---
+styles = root / "app/src/main/res/values/styles.xml"
+patch(
+    styles,
+    "    <style name=\"ThemeOverlay_wizestream_ThemeColor_wizestream\">\n"
+    "        <item name=\"colorPrimary\">#46674F</item>\n"
+    "        <item name=\"colorPrimaryFixedDim\">#AED4AF</item>\n"
+    "        <item name=\"colorOnPrimary\">#FFFFFF</item>\n"
+    "        <item name=\"colorPrimaryDark\">#C9ECCB</item>\n"
+    "        <item name=\"colorPrimaryContainer\">#C9ECCB</item>\n"
+    "        <item name=\"colorOnPrimaryContainer\">#01210D</item>\n"
+    "        <item name=\"colorSecondary\">#52634F</item>\n"
+    "        <item name=\"colorOnSecondary\">#FFFFFF</item>\n"
+    "        <item name=\"colorAccent\">#52634F</item>\n"
+    "        <item name=\"colorControlActivated\">#46674F</item>\n"
+    "        <item name=\"colorSecondaryContainer\">#D5E8CF</item>\n"
+    "        <item name=\"colorOnSecondaryContainer\">#10200F</item>\n"
+    "    </style>",
+    "    <style name=\"ThemeOverlay_wizestream_ThemeColor_wizestream\">\n"
+    "        <item name=\"colorPrimary\">#008080</item>\n"
+    "        <item name=\"colorPrimaryFixedDim\">#80CBC4</item>\n"
+    "        <item name=\"colorOnPrimary\">#FFFFFF</item>\n"
+    "        <item name=\"colorPrimaryDark\">#4DB6AC</item>\n"
+    "        <item name=\"colorPrimaryContainer\">#B2DFDB</item>\n"
+    "        <item name=\"colorOnPrimaryContainer\">#00332E</item>\n"
+    "        <item name=\"colorSecondary\">#00695C</item>\n"
+    "        <item name=\"colorOnSecondary\">#FFFFFF</item>\n"
+    "        <item name=\"colorAccent\">#00897B</item>\n"
+    "        <item name=\"colorControlActivated\">#008080</item>\n"
+    "        <item name=\"colorSecondaryContainer\">#B2DFDB</item>\n"
+    "        <item name=\"colorOnSecondaryContainer\">#00251F</item>\n"
+    "    </style>",
+    "paleta teal de marca",
+)
+
+keys = root / "app/src/main/res/values/settings_keys.xml"
+patch(
+    keys,
+    '<string name="default_theme_color_value">@string/theme_color_follow_system_value</string>',
+    '<string name="default_theme_color_value">@string/theme_color_wizestream_value</string>',
+    "color de tema por defecto = marca",
+)
+patch(
+    keys,
+    '<string name="custom_theme_color_default">#C62026</string>',
+    '<string name="custom_theme_color_default">#008080</string>',
+    "color personalizado por defecto = teal",
+)
+
+theme = root / "app/src/main/java/org/schabi/newpipe/util/ThemeHelper.java"
+patch(
+    theme,
+    "    public static boolean shouldApplyDynamicColors(final Context context) {\n"
+    "        return !isMonochromeSelected(context) && !isEyeComfortSelected(context)\n"
+    "                && context instanceof Activity\n"
+    "                && (isFollowSystemThemeColor(context) || getCustomThemeColor(context) != null);\n"
+    "    }",
+    "    public static boolean shouldApplyDynamicColors(final Context context) {\n"
+    "        // CPlay: siempre color de marca, nunca el tema dinamico del sistema.\n"
+    "        return false;\n"
+    "    }",
+    "sin tema dinamico",
+)
+patch(
+    theme,
+    "        if (packValue != null) {\n"
+    "            return packValue;\n"
+    "        }\n"
+    "        return PreferenceManager.getDefaultSharedPreferences(context).getString(\n"
+    "                context.getString(R.string.theme_color_key),\n"
+    "                context.getString(R.string.default_theme_color_value));",
+    "        if (packValue != null) {\n"
+    "            return packValue;\n"
+    "        }\n"
+    "        final String stored = PreferenceManager.getDefaultSharedPreferences(context).getString(\n"
+    "                context.getString(R.string.theme_color_key),\n"
+    "                context.getString(R.string.default_theme_color_value));\n"
+    "        // CPlay: 'seguir al sistema' se resuelve con la paleta de marca.\n"
+    "        return \"follow_system\".equals(normalizeThemeColorValue(stored))\n"
+    "                ? \"wizestream\" : stored;",
+    "seguir al sistema usa la marca",
+)
+
+# --- La busqueda nunca debe quedar colgada sin mensaje ---
+patch(
+    search,
+    "                getSelectedSortFilterIds())\n"
+    "                .subscribeOn(Schedulers.io())\n"
+    "                .observeOn(AndroidSchedulers.mainThread())\n"
+    "                .doOnEvent((searchResult, throwable) -> isLoading.set(false))\n"
+    "                .subscribe(this::handleResult, this::onItemError);",
+    "                getSelectedSortFilterIds())\n"
+    "                .timeout(45, TimeUnit.SECONDS)\n"
+    "                .subscribeOn(Schedulers.io())\n"
+    "                .observeOn(AndroidSchedulers.mainThread())\n"
+    "                .doOnEvent((searchResult, throwable) -> isLoading.set(false))\n"
+    "                .subscribe(this::handleResult, this::onItemError);",
+    "limite de tiempo en la busqueda",
+)
+
+# --- La busqueda no debe caerse por un resultado con formato nuevo ---
+collector = root / "app/src/main/java/org/schabi/newpipe/extractor/InfoItemsCollector.java"
+patch(
+    collector,
+    "        } catch (final ParsingException e) {\n"
+    "            addError(e);\n"
+    "        }\n"
+    "    }",
+    "        } catch (final ParsingException e) {\n"
+    "            addError(e);\n"
+    "        } catch (final RuntimeException e) {\n"
+    "            // CPlay: un item con formato inesperado no debe tirar toda la busqueda.\n"
+    "            addError(new ParsingException(\"Item omitido\", e));\n"
+    "        }\n"
+    "    }",
+    "un item roto no rompe la busqueda",
+)
+
+streamItem = root / "app/src/main/java/org/schabi/newpipe/extractor/services/youtube/extractors/YoutubeStreamInfoItemExtractor.java"
+patch(
+    streamItem,
+    "    public StreamType getStreamType() {\n"
+    "        if (cachedStreamType != null) {",
+    "    public StreamType getStreamType() {\n"
+    "        try {\n"
+    "            return getStreamTypeInternal();\n"
+    "        } catch (final RuntimeException e) {\n"
+    "            return StreamType.VIDEO_STREAM;\n"
+    "        }\n"
+    "    }\n"
+    "\n"
+    "    private StreamType getStreamTypeInternal() {\n"
+    "        if (cachedStreamType != null) {",
+    "tipo de resultado tolerante",
+)
+
+upcoming = root / "app/src/main/java/org/schabi/newpipe/extractor/services/youtube/extractors/YoutubeUpcomingMetadata.kt"
+patch(
+    upcoming,
+    "    fun status(video: JsonObject, streamType: StreamType): Boolean? {",
+    "    fun status(video: JsonObject, streamType: StreamType): Boolean? = try {\n"
+    "        statusInternal(video, streamType)\n"
+    "    } catch (ignored: Exception) {\n"
+    "        null\n"
+    "    }\n"
+    "\n"
+    "    private fun statusInternal(video: JsonObject, streamType: StreamType): Boolean? {",
+    "estado de emision tolerante",
+)
+patch(
+    upcoming,
+    "    internal fun schedulingTexts(video: JsonObject): List<String> = buildList {",
+    "    internal fun schedulingTexts(video: JsonObject): List<String> = try {\n"
+    "        schedulingTextsInternal(video)\n"
+    "    } catch (ignored: Exception) {\n"
+    "        emptyList()\n"
+    "    }\n"
+    "\n"
+    "    private fun schedulingTextsInternal(video: JsonObject): List<String> = buildList {",
+    "textos de programacion tolerantes",
+)
+patch(
+    upcoming,
+    "    private fun thumbnailBadges(video: JsonObject): List<JsonObject> = video.getObject(\"contentImage\")",
+    "    private fun thumbnailBadges(video: JsonObject): List<JsonObject> = try {\n"
+    "        thumbnailBadgesInternal(video)\n"
+    "    } catch (ignored: Exception) {\n"
+    "        emptyList()\n"
+    "    }\n"
+    "\n"
+    "    private fun thumbnailBadgesInternal(video: JsonObject): List<JsonObject> = video.getObject(\"contentImage\")",
+    "insignias tolerantes",
+)
+
 checks = {
     tabs: ["SEARCH(new SearchTab())", "LIBRARY(new LibraryTab())", "HOME(new HomeTab())"],
     helper: ["Tab.Type.HOME.getTab()", "Tab.Type.SEARCH.getTab()", "Tab.Type.LIBRARY.getTab()"],
     main: ["CPlayResume.maybeRestore(this)"],
     search: ["CPlayVersionsChip.install", "!SearchResultOrdering.isShowAllVersions()"],
     ordering: ["fun isShowAllVersions", "if (group) groupVersions(unique)"],
+    styles: ["colorPrimary\">#008080"],
+    collector: ["Item omitido"],
+    streamItem: ["getStreamTypeInternal"],
+    upcoming: ["statusInternal", "schedulingTextsInternal", "thumbnailBadgesInternal"],
+    theme: ["return false;\n    }\n\n    @Nullable\n    public static Integer getCustomThemeColor", "wizestream\" : stored"],
 }
 for path, needles in checks.items():
     text = path.read_text()
