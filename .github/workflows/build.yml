@@ -13,7 +13,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - name: Instalar SDK de Android
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager=$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
       - name: Traer WizeStream y rebrandear
         run: |
           git clone --depth 1 https://github.com/wizdom13/WizeStream.git src
@@ -21,7 +27,7 @@ jobs:
           sed -i 's/resValue("string", "app_name", "WizeStream")/resValue("string", "app_name", "CPlay")/' app/build.gradle.kts
           sed -i 's/org.wisso.newpipematerial/cr.cplay/' buildSrc/src/main/kotlin/ProjectConfig.kt
           sed -i 's/#C32025/#008080/' app/src/main/res/values/colors.xml
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
       - name: Compilar APK
         run: |
           cd src
