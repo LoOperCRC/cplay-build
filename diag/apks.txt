@@ -1,0 +1,2 @@
+src/androidApp/build/outputs/apk/foss/release/androidApp-foss-release-unsigned.apk 14405303
+src/androidApp/build/outputs/apk/standard/release/androidApp-standard-release-unsigned.apk 16047082
