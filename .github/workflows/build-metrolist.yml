@@ -31,8 +31,27 @@ jobs:
         run: |
           cd src
           chmod +x gradlew
-          ./gradlew --no-daemon :androidApp:assembleRelease -x lint
+          set +e
+          ./gradlew --no-daemon :androidApp:assembleRelease -x lint > /tmp/build.log 2>&1
+          code=$?
+          tail -300 /tmp/build.log
+          if [ $code -ne 0 ]; then
+            mkdir -p "$GITHUB_WORKSPACE/diag"
+            grep -nE "e: |error:|FAILURE|What went wrong|Execution failed|Caused by" /tmp/build.log | head -120 > "$GITHUB_WORKSPACE/diag/last-error.txt"
+            tail -120 /tmp/build.log >> "$GITHUB_WORKSPACE/diag/last-error.txt"
+          fi
+          exit $code
+      - name: Guardar diagnostico
+        if: failure()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "bot@cplay.local"
+          git config user.name "cplay-bot"
+          git add -A diag || true
+          git commit -m "diag: error de compilacion" || true
+          git push || true
       - name: Publicar
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: cplay-m-${{ github.run_number }}
