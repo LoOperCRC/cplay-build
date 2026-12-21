@@ -1,0 +1,39 @@
+name: build-cplay-metrolist
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar SDK de Android
+        run: |
+          SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Clonar Metrolist y aplicar la marca CPlay
+        run: |
+          git clone --depth 1 https://github.com/MetrolistGroup/Metrolist.git src
+          python3 "$GITHUB_WORKSPACE/overrides-metrolist/patch.py" "$GITHUB_WORKSPACE/src"
+          echo "sdk.dir=$ANDROID_HOME" > src/local.properties
+      - name: Compilar APK release
+        env:
+          METROLIST_APPLICATION_ID: cr.cplay
+          METROLIST_APP_NAME: CPlay
+        run: |
+          cd src
+          chmod +x gradlew
+          ./gradlew --no-daemon :androidApp:assembleRelease -x lint
+      - name: Publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cplay-m-${{ github.run_number }}
+          files: src/androidApp/build/outputs/apk/release/*.apk
