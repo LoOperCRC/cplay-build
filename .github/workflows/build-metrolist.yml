@@ -41,6 +41,12 @@ jobs:
             tail -120 /tmp/build.log >> "$GITHUB_WORKSPACE/diag/last-error.txt"
           fi
           exit $code
+      - name: Listar APKs
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/diag"
+          find src/androidApp/build/outputs -name "*.apk" -printf "%p %s\n" > "$GITHUB_WORKSPACE/diag/apks.txt" 2>/dev/null || true
+          cat "$GITHUB_WORKSPACE/diag/apks.txt" || true
       - name: Guardar diagnostico
         if: failure()
         run: |
@@ -50,9 +56,18 @@ jobs:
           git add -A diag || true
           git commit -m "diag: error de compilacion" || true
           git push || true
+      - name: Guardar lista de APKs
+        if: always()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "bot@cplay.local"
+          git config user.name "cplay-bot"
+          git add -A diag || true
+          git commit -m "diag: apks" || true
+          git push || true
       - name: Publicar
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: cplay-m-${{ github.run_number }}
-          files: src/androidApp/build/outputs/apk/release/*.apk
+          files: src/androidApp/build/outputs/apk/**/*.apk
