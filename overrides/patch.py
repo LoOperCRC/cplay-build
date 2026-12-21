@@ -323,6 +323,67 @@ else:
 ordering.write_text("".join(_lines))
 print("aplicado: regex de corchetes")
 
+# --- Tres cosas del pedido original: filas compactas, corazon y tocar para reproducir ---
+adapter = root / "app/src/main/java/org/schabi/newpipe/info_list/InfoListAdapter.java"
+patch(
+    adapter,
+    "    private boolean useMiniVariant = false;",
+    "    private boolean useMiniVariant = true;",
+    "filas compactas por defecto",
+)
+
+mini_layout = root / "app/src/main/res/layout/list_stream_mini_item.xml"
+patch(
+    mini_layout,
+    "</RelativeLayout>",
+    '    <ImageButton\n        android:id="@+id/cplay_favorite"\n        android:layout_width="44dp"\n        android:layout_height="44dp"\n        android:layout_alignParentEnd="true"\n        android:layout_centerVertical="true"\n        android:background="?attr/selectableItemBackgroundBorderless"\n        android:contentDescription="Favorito"\n        android:padding="10dp"\n        android:scaleType="fitCenter"\n        android:src="@drawable/ic_favorite_outline"\n        tools:ignore="RtlHardcoded" />\n\n</RelativeLayout>',
+    "corazon en la fila",
+)
+patch(
+    mini_layout,
+    '        android:id="@+id/itemVideoTitleView"\n'
+    '        app:mediaTextRole="videoTitle"\n'
+    '        android:layout_width="match_parent"',
+    '        android:id="@+id/itemVideoTitleView"\n'
+    '        app:mediaTextRole="videoTitle"\n'
+    '        android:layout_width="match_parent"\n'
+    '        android:layout_toStartOf="@+id/cplay_favorite"',
+    "titulo no pisa el corazon",
+)
+patch(
+    mini_layout,
+    '        android:id="@+id/itemUploaderView"\n'
+    '        app:mediaTextRole="channelName"\n'
+    '        android:layout_width="match_parent"',
+    '        android:id="@+id/itemUploaderView"\n'
+    '        app:mediaTextRole="channelName"\n'
+    '        android:layout_width="match_parent"\n'
+    '        android:layout_toStartOf="@+id/cplay_favorite"',
+    "uploader no pisa el corazon",
+)
+
+holder = root / "app/src/main/java/org/schabi/newpipe/info_list/holder/StreamMiniInfoItemHolder.java"
+patch(
+    holder,
+    "        itemUploaderView.setText(item.getUploaderName());",
+    "        itemUploaderView.setText(item.getUploaderName());\n"
+    "        org.schabi.newpipe.cplay.CPlayFavorites.bind(itemView, item.getUrl());",
+    "corazon enlazado en cada fila",
+)
+
+base_list = root / "app/src/main/java/org/schabi/newpipe/fragments/list/BaseListFragment.java"
+patch(
+    base_list,
+    "        NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),\n"
+    "                selectedItem.getServiceId(), selectedItem.getUrl(), selectedItem.getName(),\n"
+    "                selectionQueue, false);",
+    "        // CPlay: tocar una cancion la reproduce en la lista, sin abrir otra pantalla.\n"
+    "        NavigationHelper.playOnMainPlayer(\n"
+    "                (androidx.appcompat.app.AppCompatActivity) requireActivity(),\n"
+    "                selectionQueue == null ? new SinglePlayQueue(selectedItem) : selectionQueue);",
+    "tocar reproduce en la lista",
+)
+
 checks = {
     tabs: ["SEARCH(new SearchTab())", "LIBRARY(new LibraryTab())", "HOME(new HomeTab())"],
     helper: ["Tab.Type.HOME.getTab()", "Tab.Type.SEARCH.getTab()", "Tab.Type.LIBRARY.getTab()"],
@@ -333,6 +394,10 @@ checks = {
     collector: ["Item omitido"],
     streamItem: ["getStreamTypeInternal"],
     upcoming: ["statusInternal", "schedulingTextsInternal", "thumbnailBadgesInternal"],
+    adapter: ["useMiniVariant = true"],
+    mini_layout: ["cplay_favorite", "layout_toStartOf=\"@+id/cplay_favorite\""],
+    holder: ["CPlayFavorites.bind"],
+    base_list: ["playOnMainPlayer("],
     theme: ["return false;\n    }\n\n    @Nullable\n    public static Integer getCustomThemeColor", "wizestream\" : stored"],
 }
 for path, needles in checks.items():
