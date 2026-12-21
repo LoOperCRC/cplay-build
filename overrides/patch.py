@@ -311,12 +311,24 @@ patch(
     "insignias tolerantes",
 )
 
+# --- Arreglo del regex de corchetes (rompia la agrupacion y colgaba la busqueda) ---
+_text = ordering.read_text()
+_lines = _text.splitlines(True)
+for _i, _line in enumerate(_lines):
+    if _line.lstrip().startswith("private val BRACKETS = Regex("):
+        _lines[_i] = r'    private val BRACKETS = Regex("""[\(\[]([^\)\]]*)[\)\]]""")' + "\n"
+        break
+else:
+    raise SystemExit("NO SE ENCONTRO: linea BRACKETS")
+ordering.write_text("".join(_lines))
+print("aplicado: regex de corchetes")
+
 checks = {
     tabs: ["SEARCH(new SearchTab())", "LIBRARY(new LibraryTab())", "HOME(new HomeTab())"],
     helper: ["Tab.Type.HOME.getTab()", "Tab.Type.SEARCH.getTab()", "Tab.Type.LIBRARY.getTab()"],
     main: ["CPlayResume.maybeRestore(this)"],
     search: ["CPlayVersionsChip.install", "!SearchResultOrdering.isShowAllVersions()"],
-    ordering: ["fun isShowAllVersions", "if (group) groupVersions(unique)"],
+    ordering: ["fun isShowAllVersions", "if (group) groupVersions(unique)", r'Regex("""[\(\[]([^\)\]]*)[\)\]]""")'],
     styles: ["colorPrimary\">#008080"],
     collector: ["Item omitido"],
     streamItem: ["getStreamTypeInternal"],
