@@ -21,7 +21,7 @@ jobs:
           "$SDKMANAGER" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
       - name: Clonar Metrolist y aplicar la marca CPlay
         run: |
-          git clone --depth 1 https://github.com/MetrolistGroup/Metrolist.git src
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/MetrolistGroup/Metrolist.git src
           python3 "$GITHUB_WORKSPACE/overrides-metrolist/patch.py" "$GITHUB_WORKSPACE/src"
           echo "sdk.dir=$ANDROID_HOME" > src/local.properties
       - name: Compilar APK release
