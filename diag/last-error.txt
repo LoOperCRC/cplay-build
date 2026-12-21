@@ -1,0 +1,123 @@
+120:FAILURE: Build failed with an exception.
+122:* What went wrong:
+123:Execution failed for task ':opusDecoder:buildOpusJni' (registered in build file 'opusDecoder/build.gradle.kts').
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :listenTogetherProto:protobufDummy UP-TO-DATE
+> Task :opusDecoder:preBuild UP-TO-DATE
+> Task :androidApp:preFossReleaseBuild UP-TO-DATE
+> Task :listenTogetherProto:extractProto
+> Task :listenTogetherProto:processProtoResources
+> Task :androidApp:mergeFossReleaseJniLibFolders
+> Task :opusDecoder:preReleaseBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :listenTogetherProto:processResources
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :listenTogetherProto:extractIncludeProto
+> Task :opusDecoder:prepareReleaseArtProfile
+> Task :shared:prepareAndroidMainArtProfile
+> Task :listenTogetherProto:generateProto NO-SOURCE
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :listenTogetherProto:compileJava NO-SOURCE
+> Task :listenTogetherProto:classes
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :listenTogetherProto:jar
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :shared:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForJvmSharedMain NO-SOURCE
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :shared:generateBuildConfig
+> Task :shared:generateComposeResClass
+> Task :shared:generateExpectResourceCollectorsForCommonMain
+> Task :opusDecoder:generateReleaseResources
+> Task :opusDecoder:packageReleaseResources
+> Task :opusDecoder:processReleaseNavigationResources
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :shared:copyNonXmlValueResourcesForCommonMain
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
+> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :shared:packageAndroidMainResources
+> Task :androidApp:mergeFossReleaseArtProfile
+> Task :opusDecoder:parseReleaseLocalResources
+> Task :shared:parseAndroidMainLocalResources
+> Task :opusDecoder:generateReleaseRFile
+> Task :shared:generateAndroidMainRFile
+> Task :opusDecoder:compileReleaseKotlin NO-SOURCE
+> Task :opusDecoder:javaPreCompileRelease
+
+> Task :opusDecoder:buildOpusJni
+-- The C compiler identification is Clang 21.0.0
+-- The CXX compiler identification is Clang 21.0.0
+-- Detecting C compiler ABI info
+
+> Task :opusDecoder:compileReleaseJavaWithJavac
+> Task :opusDecoder:mergeReleaseGeneratedProguardFiles
+> Task :opusDecoder:exportReleaseConsumerProguardFiles
+> Task :opusDecoder:bundleLibRuntimeToJarRelease
+> Task :androidApp:expandFossReleaseL8ArtProfileWildcards
+> Task :androidApp:generateFossReleaseBuildConfig
+
+> Task :opusDecoder:buildOpusJni
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+
+> Task :androidApp:generateAndroidStrings
+Generated Android catalog: 185 keys in 61 resource directories
+
+> Task :androidApp:generateFossReleaseResources
+> Task :androidApp:checkFossReleaseDuplicateClasses
+> Task :androidApp:processFossReleaseNavigationResources
+> Task :opusDecoder:bundleLibCompileToJarRelease
+> Task :androidApp:javaPreCompileFossRelease FROM-CACHE
+> Task :opusDecoder:writeReleaseAarMetadata
+> Task :shared:writeAndroidMainAarMetadata
+
+> Task :opusDecoder:buildOpusJni FAILED
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+CMake Error at CMakeLists.txt:37 (add_subdirectory):
+  The source directory
+
+    /home/runner/work/cplay-build/cplay-build/src/opusDecoder/src/main/jni/libopus
+
+  does not contain a CMakeLists.txt file.
+
+
+-- Configuring incomplete, errors occurred!
+
+> Task :androidApp:packageFossReleaseResources
+> Task :androidApp:checkFossReleaseAarMetadata
+> Task :shared:kspAndroidMain
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':opusDecoder:buildOpusJni' (registered in build file 'opusDecoder/build.gradle.kts').
+> Process 'command '/usr/local/lib/android/sdk/cmake/4.1.2/bin/cmake'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 24s
+49 actionable tasks: 48 executed, 1 from cache
+
+Publishing Build Scan to Develocity...
+https://gradle.com/s/5vbxpkzhy4epc
+
+Configuration cache entry stored.
